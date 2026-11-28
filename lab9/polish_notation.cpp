@@ -214,6 +214,4 @@ double EvaluatePreFixed(std::string_view pre_fixed)
     double result = s.top();
     s.pop();
     return result;
-
-    return 0.0;
 }
