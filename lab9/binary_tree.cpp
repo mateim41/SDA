@@ -2,7 +2,7 @@
 #include <algorithm>
 #include "binary_tree.hpp"
 
-void RSD(Arbore *&r)
+void RSD(Arbore *&r) // preordine
 {
     if (r)
     {
@@ -12,7 +12,7 @@ void RSD(Arbore *&r)
     }
 }
 
-void SRD(Arbore *&r)
+void SRD(Arbore *&r) // inordine
 {
     if (r)
     {
@@ -22,7 +22,7 @@ void SRD(Arbore *&r)
     }
 }
 
-void SDR(Arbore *&r)
+void SDR(Arbore *&r) // postordine
 {
     if (r)
     {
@@ -68,5 +68,89 @@ void DeleteArbore(Arbore *&r)
     {
         delete r;
         r = nullptr;
+    }
+}
+
+char max = (char)0b00000000;
+void MaximSubarbore(const Arbore *r)
+{
+    if (r) // RSD - preordine
+    {
+        if (r->data > max)
+            max = r->data;
+        MaximSubarbore(r->st);
+        MaximSubarbore(r->dr);
+    }
+}
+
+char min = (char)0b01111111; // primul bit este de semn
+void MinimSubarbore(const Arbore *r)
+{
+    if (r)
+    {
+        if (r->data < min)
+            min = r->data;
+        MinimSubarbore(r->st);
+        MinimSubarbore(r->dr);
+    }
+}
+
+char NodMaxim(const Arbore *const &r)
+{
+    max = (char)0b00000000;
+    MaximSubarbore(r);
+    return max;
+}
+
+char NodMinim(const Arbore *const &r)
+{
+    min = (char)0b01111111;
+    MinimSubarbore(r);
+    return min;
+}
+// toate nodurile care au valoarea din radacina mai mare decat subarborii descendenti
+int Afiseaza_Radacina_Mai_Mare_Decat_Subarbori(const Arbore *r)
+{
+    if (r)
+    {
+        char valMax = NodMaxim(r);                 // va cauta in subarborii stang si drept
+        if (valMax == r->data && (r->st || r->dr)) // nu afisez un nod fara fii
+        {
+            std::cout << r->data << " ";
+        }
+        Afiseaza_Radacina_Mai_Mare_Decat_Subarbori(r->st);
+        Afiseaza_Radacina_Mai_Mare_Decat_Subarbori(r->dr);
+        return 1;
+    }
+    else
+        return 0;
+}
+
+// toate nodurile pt care (toate valorile din SAS) < (toate valorile din SAD)
+int Afiseaza_Radacina_SAS_Mai_Mici_SAD(const Arbore *r)
+{
+    if (r)
+    {
+        if ((NodMaxim(r->st) < NodMinim(r->dr)) && (r->st && r->dr)) // ca sa existe un subarbore
+        {
+            std::cout << r->data << " ";
+        }
+        Afiseaza_Radacina_SAS_Mai_Mici_SAD(r->st);
+        Afiseaza_Radacina_SAS_Mai_Mici_SAD(r->dr);
+        return 1;
+    }
+    else
+        return 0;
+}
+
+void Mirror(Arbore *&r)
+{
+    if (r)
+    {
+        Node *aux = r->st;
+        r->st = r->dr;
+        r->dr = aux;
+        Mirror(r->st);
+        Mirror(r->dr);
     }
 }

@@ -28,6 +28,7 @@ target_compile_options(arbori
 target_link_libraries(arbori # the target I want to modify
     PRIVATE
         BinaryTree
+        PolishNotation
 )
 
 # PRIVATE   - only for me
@@ -50,5 +51,18 @@ target_sources(BinaryTree
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     target_compile_options(arbori PRIVATE -g -O0 -fsanitize=address,undefined)
     target_compile_options(BinaryTree PRIVATE -g -O0 -fsanitize=address,undefined)
+    target_compile_options(PolishNotation PRIVATE -g -O0 -fsanitize=address,undefined)
     target_link_options(arbori PRIVATE -fsanitize=address,undefined)
 endif()
+
+add_library(PolishNotation STATIC)
+target_sources(PolishNotation
+    PRIVATE
+        polish_notation.cpp
+    PUBLIC
+        FILE_SET HEADERS
+        # TYPE HEADERS
+        # BASE_DIRS lab9
+        FILES
+            polish_notation.hpp
+)

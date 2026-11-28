@@ -6,7 +6,7 @@
 struct Node
 {
 	char data;
-	Node *st, *dr;
+	Node *st = nullptr, *dr = nullptr;
 };
 
 #define Arbore Node
@@ -19,5 +19,21 @@ int NrNoduri(const Arbore *const &r);
 int NrFrunze(const Arbore *const &r);
 Node *creareArbore();
 void DeleteArbore(Arbore *&r);
+
+// C++ converts Node* to const Node* which creates a temporary pointer
+// a reference cannot bind to a temporary variable but
+// it can to a const pointer
+
+char NodMaxim(const Arbore *const &r);
+char NodMinim(const Arbore *const &r);
+int Afiseaza_Radacina_Mai_Mare_Decat_Subarbori(const Arbore *r);
+
+/*
+	Să se afișeze toate nodurile pentru care toate valorile conținute în subarborele
+	stâng sunt mai mici decât toate valorile conținute în subarborele drept.
+*/
+int Afiseaza_Radacina_SAS_Mai_Mici_SAD(const Arbore *r);
+
+void Mirror(Arbore *&r);
 
 #endif // BINARYTREE_HPP
