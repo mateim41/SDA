@@ -33,7 +33,7 @@ int Afiseaza_Radacina_Mai_Mare_Decat_Subarbori(const Arbore *r);
 	stâng sunt mai mici decât toate valorile conținute în subarborele drept.
 */
 int Afiseaza_Radacina_SAS_Mai_Mici_SAD(const Arbore *r);
-
 void Mirror(Arbore *&r);
+Arbore *TransformRPN_ToBinaryTree(std::string_view post_fixed);
 
 #endif // BINARYTREE_HPP

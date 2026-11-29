@@ -1,5 +1,8 @@
 #include <iostream>
 #include <algorithm>
+#include <stack>
+#include <cstring>
+#include <memory>
 #include "binary_tree.hpp"
 
 void RSD(Arbore *&r) // preordine
@@ -153,4 +156,45 @@ void Mirror(Arbore *&r)
         Mirror(r->st);
         Mirror(r->dr);
     }
+}
+
+bool IsOperator(const char &c)
+{
+    return strchr("+-*/()", c) ? true : false;
+}
+
+// 123*54/9*-2/+4-6-
+Arbore *TransformRPN_ToBinaryTree(std::string_view post_fixed)
+{
+    Arbore *r = nullptr;
+    std::stack<Node *> s;
+    for (auto &&c : post_fixed)
+    {
+        if (!IsOperator(c))
+        {
+            Node *temp = new Node;
+            temp->data = c;
+            s.push(temp);
+            // s.emplace(new Node(c));
+            // s.emplace(c) imi creeaza un Node static, nu alocat dinamic
+        }
+        else
+        {
+            Node *nr2 = s.top();
+            s.pop();
+            Node *nr1 = s.top();
+            s.pop();
+
+            Node *p = new Node;
+            p->data = c;
+            p->st = nr1;
+            p->dr = nr2;
+            
+            s.push(p);
+        }
+    }
+
+    r = s.top();
+    s.pop();
+    return r;
 }

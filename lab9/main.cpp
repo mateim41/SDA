@@ -91,7 +91,9 @@ int main()
     // DeleteArbore(r);
     std::string expresie = "1 + (2 * 3 - 5 / 4 * 9) / 2 - 4 - 6";
     std::string post = ConvertToPostFixed(expresie);
-    
+    Arbore *r = TransformRPN_ToBinaryTree(post);
+    RSD(r);
 
+    DeleteArbore(r);
     return 0;
 }
