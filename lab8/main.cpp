@@ -49,7 +49,7 @@ int main()
     //      M - nr de elemente al tabelei de dispersie
 
     List HT[M];
-    std::fstream file("text.txt");
+    std::fstream file("dictionar_termeni_PC.txt");
     std::string cuv;
     while (file >> cuv)
     {
