@@ -73,27 +73,28 @@ int main()
     // RSD(r);
     // H(A(C, F), B(A, J(F, U(C, K(M, E)))))
 
-    // Arbore *r = creareArbore();
-    // RSD(r);
-    // std::cout << "\n";
-    // SRD(r);
-    // std::cout << "\n"
-    //           << Depth(r) << "\n"
-    //           << NrNoduri(r) << "\n"
-    //           << NrFrunze(r) << "\n";
-    // std::cout << NodMaxim(r) << " " << NodMinim(r) << "\n\n";
+    Arbore *r = creareArbore();
+    RSD(r);
+    std::cout << "\n";
+    SRD(r);
+    std::cout << "\n"
+              << Depth(r) << "\n"
+              << NrNoduri(r) << "\n"
+              << NrFrunze(r) << "\n";
+    std::cout << NodMaxim(r) << " " << NodMinim(r) << "\n\n";
 
-    // Afiseaza_Radacina_Mai_Mare_Decat_Subarbori(r);
-    // std::cout << "\n";
-    // Afiseaza_Radacina_SAS_Mai_Mici_SAD(r);
-    // std::cout << "\n";
+    Afiseaza_Radacina_Mai_Mare_Decat_Subarbori(r);
+    std::cout << "\n";
+    Afiseaza_Radacina_SAS_Mai_Mici_SAD(r);
+    std::cout << "\n\n";
+    DisplayWithIndent(r);
+    DeleteArbore(r);
 
-    // DeleteArbore(r);
     std::string expresie = "1 + (2 * 3 - 5 / 4 * 9) / 2 - 4 - 6";
     std::string post = ConvertToPostFixed(expresie);
-    Arbore *r = TransformRPN_ToBinaryTree(post);
-    RSD(r);
+    Arbore *root_rpn = TransformRPN_ToBinaryTree(post);
+    RSD(root_rpn);
 
-    DeleteArbore(r);
+    DeleteArbore(root_rpn);
     return 0;
 }

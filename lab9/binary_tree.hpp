@@ -19,6 +19,7 @@ int NrNoduri(const Arbore *const &r);
 int NrFrunze(const Arbore *const &r);
 Node *creareArbore();
 void DeleteArbore(Arbore *&r);
+void DisplayWithIndent(const Arbore *r, unsigned int nivel = 0);
 
 // C++ converts Node* to const Node* which creates a temporary pointer
 // a reference cannot bind to a temporary variable but

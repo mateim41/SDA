@@ -74,6 +74,18 @@ void DeleteArbore(Arbore *&r)
     }
 }
 
+void DisplayWithIndent(const Arbore *r, unsigned int nivel)
+{
+    if (r) // RSD - preordine
+    {
+        for (int i = 0; i < nivel; i++)
+            std::cout << " ";
+        std::cout << r->data << '\n';
+        DisplayWithIndent(r->st, nivel + 1);
+        DisplayWithIndent(r->dr, nivel + 1);
+    }
+}
+
 char max = (char)0b00000000;
 void MaximSubarbore(const Arbore *r)
 {
@@ -189,7 +201,7 @@ Arbore *TransformRPN_ToBinaryTree(std::string_view post_fixed)
             p->data = c;
             p->st = nr1;
             p->dr = nr2;
-            
+
             s.push(p);
         }
     }
