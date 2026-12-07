@@ -22,7 +22,7 @@ void DeleteBST(BST *&r);
 
 void Insert_iterativ(BST*&r, int x);
 Node *Search_iterativ(BST *r, int x);
-Node *RemoveGreatest_iterativ(BST *r);
+Node *RemoveGreatest_iterativ(BST *&r);
 void DeleteRoot_iterativ(BST *&r);
 void Remove_iterativ(BST *&r, int x);
 

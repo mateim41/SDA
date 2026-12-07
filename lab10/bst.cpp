@@ -94,7 +94,6 @@ Node *Search(BST *r, int x)
 Node *Search_iterativ(BST *r, int x)
 {
     Node *p = r;
-    Node *prev = p;
     while (p)
     {
         if (p->key == x)
@@ -129,24 +128,19 @@ void DeleteRoot(BST *&r)
     }
     else if (r->st && r->dr)
     {
+        // Node *current = r;
         Node *temp = RemoveGreatest(r->st); // imi scoate din arbore, dar nu imi da delete
+        // r->st = current->st;
+        // r->dr = current->dr;
+        // delete current;
         r->key = temp->key;
         delete temp;
     }
     else
     {
-        if (r->st)
-        {
-            r->key = r->st->key;
-            delete r->st;
-            r->st = nullptr;
-        }
-        else if (r->dr)
-        {
-            r->key = r->dr->key;
-            delete r->dr;
-            r->dr = nullptr;
-        }
+        Node *temp = r;
+        r = (r->st) ? r->st : r->dr;
+        delete temp;
     }
 }
 void Remove(BST *&r, int x)
@@ -167,6 +161,73 @@ void Remove(BST *&r, int x)
     }
 }
 
+Node *RemoveGreatest_iterativ(BST *&r)
+{
+    // maximul intr-un arbore binar de cautare
+    // se afla mereu in coltul din dreapta jos al arborelui
+    auto p = r;
+    Node *prev = nullptr;
+    while (p->dr)
+    {
+        prev = p;
+        p = p->dr;
+    }
+    if (!prev)
+        r = p->st;
+    else
+        prev->dr = p->st;
+    return p;
+}
+
+void DeleteRoot_iterativ(BST *&r)
+{
+    if (!r->st && !r->dr)
+    {
+        delete r;
+        r = nullptr;
+    }
+    else if (r->st && r->dr)
+    {
+        // imi scotea din arbore cel mai mare element din partea stanga pentru
+        // a-l scoate de acolo si a-l pune in locul nodului curent
+        Node *temp = RemoveGreatest_iterativ(r->st);
+        r->key = temp->key;
+        delete temp;
+
+        // Node* current = r;
+        // r = RemoveGreatest_iterativ(r->st);
+        // r->st = current->st;
+        // r->dr = current->dr;
+        // delete current;
+    }
+    else
+    {
+        Node *temp = r;
+        r = (r->st) ? r->st : r->dr;
+        delete temp;
+    }
+}
+void Remove_iterativ(BST *&r, int x)
+{
+    Node *p = r;
+    while (p)
+    {
+        if (x < p->key)
+            p = p->st;
+        else if (x > p->key)
+            p = p->dr;
+        else
+            break;
+    }
+    if (!p)
+    {
+        std::cout << std::format("Eroare: nodul {} nu exista!\n", x);
+        return;
+    }
+    else
+        DeleteRoot_iterativ(p);
+}
+
 void DeleteBST(BST *&r)
 {
     if (r->st)
@@ -178,17 +239,4 @@ void DeleteBST(BST *&r)
         delete r;
         r = nullptr;
     }
-}
-
-Node *RemoveGreatest_iterativ(BST *r)
-{
-    return nullptr;
-}
-
-void DeleteRoot_iterativ(BST *&r)
-{
-}
-
-void Remove_iterativ(BST *&r, int x)
-{
 }
