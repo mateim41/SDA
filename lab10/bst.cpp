@@ -1,7 +1,5 @@
 #include <iostream>
 #include <format>
-#include <exception>
-#include <stdexcept>
 #include "bst.hpp"
 
 void RSD(const BST *r) // preordine
@@ -44,8 +42,85 @@ void Insert(BST *&r, int x)
     }
     else if (x < r->key)
         Insert(r->st, x);
-    else if (x > r->key)
+    else
         Insert(r->dr, x);
+}
+
+Node *Search(BST *&r, int x)
+{
+    if (!r)
+    {
+        std::cerr << std::format("Eroare: nodul {} nu exista!", x);
+        return nullptr;
+    }
+    if (x < r->key)
+        return Search(r->st, x);
+    else
+        return Search(r->dr, x);
+}
+
+Node *RemoveGreatest(BST *&r)
+{
+    if (!r->dr)
+    {
+        Node *p = r;
+        r = r->st;
+        return p;
+    }
+    else
+        return RemoveGreatest(r->dr);
+}
+void DeleteRoot(BST *&r)
+{
+    if (!r->st && !r->dr)
+    {
+        delete r;
+        r = nullptr;
+    }
+    else if (r->st && r->dr)
+    {
+        Node *greatest = RemoveGreatest(r->st); // iau cel mai mare nod din SAS si inlocuiesc nodul curent
+        Node *temp = r;
+        greatest->st = r->st;
+        greatest->dr = r->dr;
+        r = greatest;
+
+        delete temp;
+        temp = nullptr;
+    }
+    else
+    {
+        Node *temp = r;
+        r = (r->st) ? r->st : r->dr;
+        delete temp;
+    }
+}
+void Remove(BST *&r, int x)
+{
+    if (!r)
+    {
+        std::cerr << std::format("Eroare: nodul {} nu exista!", x);
+        return;
+    }
+    if (x < r->key)
+        Remove(r->st, x);
+    else if (x > r->key)
+        Remove(r->dr, x);
+    else
+        DeleteRoot(r);
+}
+
+void DeleteBST(BST *&r)
+{
+    if (r->st)
+        DeleteBST(r->st);
+    if (r->dr)
+        DeleteBST(r->dr);
+    if (r)
+    {
+        delete r;
+        r = nullptr;
+    }
 }
 
 void Insert_iterativ(BST *&r, int x)
@@ -67,28 +142,16 @@ void Insert_iterativ(BST *&r, int x)
                 p = p->st;
             else
                 p = p->dr;
+            // else if (x == p.key) { std::cerr<<"Eroare\n"; return; }
         }
-        Node *elem = new Node;
-        elem->key = x;
-        if (x < prev->key)
-        {
-            prev->st = elem;
-        }
-        else
-            prev->dr = elem;
-    }
-}
 
-Node *Search(BST *r, int x)
-{
-    if (!r)
-        return nullptr;
-    else if (r->key == x)
-        return r;
-    else if (x < r->key)
-        return Search(r->st, x);
-    else
-        return Search(r->dr, x);
+        Node *temp = new Node;
+        temp->key = x;
+        if (x < prev->key)
+            prev->st = temp;
+        else if (x > prev->key)
+            prev->dr = temp;
+    }
 }
 
 Node *Search_iterativ(BST *r, int x)
@@ -98,7 +161,7 @@ Node *Search_iterativ(BST *r, int x)
     {
         if (p->key == x)
             return p;
-        else if (p->key < x)
+        else if (x > p->key)
             p = p->dr;
         else
             p = p->st;
@@ -106,80 +169,22 @@ Node *Search_iterativ(BST *r, int x)
     return nullptr;
 }
 
-// detaseaza nodul cel mai mare si il returneaza
-Node *RemoveGreatest(BST *&r)
-{
-    if (!r->dr)
-    {
-        Node *p = r;
-        r = r->st;
-        return p;
-    }
-    else
-        return RemoveGreatest(r->dr);
-}
-
-void DeleteRoot(BST *&r)
-{
-    if (!r->st && !r->dr)
-    {
-        delete r;
-        r = nullptr;
-    }
-    else if (r->st && r->dr)
-    {
-        // Node *current = r;
-        Node *temp = RemoveGreatest(r->st); // imi scoate din arbore, dar nu imi da delete
-        // r->st = current->st;
-        // r->dr = current->dr;
-        // delete current;
-        r->key = temp->key;
-        delete temp;
-    }
-    else
-    {
-        Node *temp = r;
-        r = (r->st) ? r->st : r->dr;
-        delete temp;
-    }
-}
-void Remove(BST *&r, int x)
-{
-    if (!r)
-    {
-        std::cout << std::format("Eroare: valoare {} nu exista in arbore!", x) << "\n";
-        return;
-    }
-    else
-    {
-        if (x < r->key)
-            Remove(r->st, x);
-        else if (x > r->key)
-            Remove(r->dr, x);
-        else
-            DeleteRoot(r);
-    }
-}
-
 Node *RemoveGreatest_iterativ(BST *&r)
 {
-    // maximul intr-un arbore binar de cautare
-    // se afla mereu in coltul din dreapta jos al arborelui
-    auto p = r;
+    Node *p = r;
     Node *prev = nullptr;
     while (p->dr)
     {
         prev = p;
         p = p->dr;
     }
-    if (!prev)
+    if (!prev) // radacina e nodul maxim
         r = p->st;
     else
         prev->dr = p->st;
     return p;
 }
-
-void DeleteRoot_iterativ(BST *&r)
+Node *DeleteRoot_iterativ(BST *&r)
 {
     if (!r->st && !r->dr)
     {
@@ -188,17 +193,14 @@ void DeleteRoot_iterativ(BST *&r)
     }
     else if (r->st && r->dr)
     {
-        // imi scotea din arbore cel mai mare element din partea stanga pentru
-        // a-l scoate de acolo si a-l pune in locul nodului curent
-        Node *temp = RemoveGreatest_iterativ(r->st);
-        r->key = temp->key;
-        delete temp;
+        Node *greatest = RemoveGreatest_iterativ(r->st);
+        Node *temp = r;
+        greatest->st = r->st;
+        greatest->dr = r->dr;
+        r = greatest;
 
-        // Node* current = r;
-        // r = RemoveGreatest_iterativ(r->st);
-        // r->st = current->st;
-        // r->dr = current->dr;
-        // delete current;
+        delete temp;
+        temp = nullptr;
     }
     else
     {
@@ -206,37 +208,34 @@ void DeleteRoot_iterativ(BST *&r)
         r = (r->st) ? r->st : r->dr;
         delete temp;
     }
+    return r;
 }
 void Remove_iterativ(BST *&r, int x)
 {
     Node *p = r;
-    while (p)
+    Node *prev = nullptr;
+    while (p->key != x)
     {
+        prev = p;
         if (x < p->key)
             p = p->st;
-        else if (x > p->key)
-            p = p->dr;
         else
-            break;
+            p = p->dr;
     }
-    if (!p)
+    bool isLeft = false;
+    if (x == prev->st->key)
+        isLeft = true;
+    if (p)
     {
-        std::cout << std::format("Eroare: nodul {} nu exista!\n", x);
-        return;
+        Node *temp = DeleteRoot_iterativ(p); // returnez nodul nou dupa modificare
+        if (prev)                            // am dat delete la alt nod decat radacina
+        {
+            if (isLeft)
+                prev->st = temp;
+            else
+                prev->dr = temp;
+        }
     }
     else
-        DeleteRoot_iterativ(p);
-}
-
-void DeleteBST(BST *&r)
-{
-    if (r->st)
-        DeleteBST(r->st);
-    if (r->dr)
-        DeleteBST(r->dr);
-    if (r)
-    {
-        delete r;
-        r = nullptr;
-    }
+        std::cerr << std::format("Eroare: nodul {} nu exista\n", x);
 }
